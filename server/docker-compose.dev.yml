@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: splitwise-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Asmath@2001
+      POSTGRES_DB: splitwise
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+
+  backend:
+    build: .
+    container_name: splitwise-backend
+    command: sh -c "npx prisma migrate deploy && npx prisma generate && npm run dev"
+    restart: always
+    ports:
+      - "8000:8000"
+      - "51212:51212"
+    env_file:
+      - .env.docker
+    depends_on:
+      - postgres
+    volumes:
+      - .:/app
+      - /app/node_modules
+
+volumes:
+  postgres-data:
